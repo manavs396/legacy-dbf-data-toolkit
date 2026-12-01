@@ -10,3 +10,24 @@ def test_csv_export(tmp_path):
     output = tmp_path / "records.csv"
     export_csv([{"ID": 1, "NAME": "Test"}], output)
     assert "ID,NAME" in output.read_text()
+
+
+def test_csv_preserves_memo_text_and_unicode(tmp_path):
+    import csv
+
+    output = tmp_path / "nested" / "records.csv"
+    records = [{"NAME": "Café", "MEMO": 'First, "quoted" line\nSecond line', "OPTIONAL": None}]
+    export_csv(records, output)
+    with output.open(encoding="utf-8", newline="") as handle:
+        assert list(csv.DictReader(handle)) == [{**records[0], "OPTIONAL": ""}]
+
+
+def test_json_preserves_dates_decimal_and_null(tmp_path):
+    from datetime import date
+    from decimal import Decimal
+
+    output = tmp_path / "nested" / "records.json"
+    export_json([{"NAME": "Café", "DATE": date(2024, 2, 29), "AMOUNT": Decimal("12.340"), "OPTIONAL": None}], output)
+    assert json.loads(output.read_text(encoding="utf-8")) == [
+        {"NAME": "Café", "DATE": "2024-02-29", "AMOUNT": "12.340", "OPTIONAL": None}
+    ]
