@@ -44,6 +44,8 @@ Inspect a DBF schema:
 python -m legacy_dbf_toolkit.cli inspect path/to/customers.dbf
 ```
 
+**Source-data caveat:** The DBF reader uses replacement decoding for invalid character sequences (`char_decode_errors="replace"`). As a result, malformed text may be represented by the Unicode replacement character (`�`) rather than causing an error. Before treating an export or SQLite migration as authoritative, verify the source code page and compare representative non-ASCII text and memo values against the original application. Keep an untouched copy of the DBF files and any companion memo files. A successful export or validation run does not establish that all source text was decoded losslessly.
+
 Compare two DBF schemas before a migration:
 
 ```bash
