@@ -31,3 +31,18 @@ def test_json_preserves_dates_decimal_and_null(tmp_path):
     assert json.loads(output.read_text(encoding="utf-8")) == [
         {"NAME": "Café", "DATE": "2024-02-29", "AMOUNT": "12.340", "OPTIONAL": None}
     ]
+
+
+def test_empty_exports_replace_previous_contents(tmp_path):
+    csv_output = tmp_path / "records.csv"
+    json_output = tmp_path / "records.json"
+    records = [{"ID": 1, "NAME": "Old record"}]
+    export_csv(records, csv_output)
+    export_json(records, json_output)
+
+    export_csv([], csv_output)
+    export_json([], json_output)
+
+    # An empty source must not leave stale records in an existing export.
+    assert csv_output.read_bytes() == b""
+    assert json.loads(json_output.read_text(encoding="utf-8")) == []
