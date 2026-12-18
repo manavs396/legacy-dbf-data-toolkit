@@ -86,6 +86,8 @@ Export to CSV:
 python -m legacy_dbf_toolkit.cli export path/to/customers.dbf --format csv --output output/customers.csv
 ```
 
+**CSV spreadsheet safety:** CSV export preserves source values, including text beginning with `=`, `+`, `-`, or `@`. Spreadsheet applications may interpret such text as formulas when opening a CSV. Treat exports from untrusted sources as data: import text columns explicitly as text, or inspect the JSON export instead. Keep the original export unchanged for migration reconciliation; any spreadsheet-specific sanitization should be performed on a separate copy.
+
 Migrate a DBF table to SQLite:
 
 ```bash
