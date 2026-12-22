@@ -46,3 +46,13 @@ def test_empty_exports_replace_previous_contents(tmp_path):
     # An empty source must not leave stale records in an existing export.
     assert csv_output.read_bytes() == b""
     assert json.loads(json_output.read_text(encoding="utf-8")) == []
+
+
+def test_csv_preserves_formula_like_source_text(tmp_path):
+    import csv
+
+    output = tmp_path / "records.csv"
+    records = [{"TEXT": value} for value in ("=1+1", "+123", "-ABC", "@NAME")]
+    export_csv(records, output)
+    with output.open(encoding="utf-8", newline="") as handle:
+        assert list(csv.DictReader(handle)) == records
