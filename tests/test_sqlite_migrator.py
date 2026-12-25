@@ -47,3 +47,13 @@ def test_logical_fields_migrate_as_sqlite_integers(monkeypatch, tmp_path):
             (0, "integer", "Sam"),
             (None, "null", "Unknown"),
         ]
+
+
+def test_empty_migration_does_not_create_database(monkeypatch, tmp_path):
+    from legacy_dbf_toolkit import sqlite_migrator
+
+    monkeypatch.setattr(sqlite_migrator, "read_dbf", lambda _: [])
+    database = tmp_path / "nested" / "empty.sqlite"
+    assert sqlite_migrator.migrate_dbf_to_sqlite("empty.dbf", database) == 0
+    assert not database.exists()
+    assert not database.parent.exists()
