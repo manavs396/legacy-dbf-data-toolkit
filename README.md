@@ -78,6 +78,8 @@ python -m legacy_dbf_toolkit.cli validate path/to/customers.dbf \
   --config config/example_rules.json --summary
 ```
 
+**Validation row numbers:** Issue `row_number` values are one-based positions in the extracted record list, not physical DBF record offsets. The reader iterates ordinary (non-deleted) records, so deleted records can cause these positions to differ from physical record numbers in the source file. Use a stable business key when reconciling individual records with the legacy application. An empty extracted dataset produces no record-level validation issues; this does not prove that the source schema contains all configured fields.
+
 Validation field names are matched case-insensitively (as in FoxPro/DBF), so a `NAME` rule also matches a `Name` column. Issue reports retain the configured field spelling. If a transformed record contains ambiguous keys such as `Name` and `NAME` together, validation raises a `ValueError` instead of silently selecting one value; ordinary DBF schemas should not contain such duplicates.
 
 Export to CSV:
